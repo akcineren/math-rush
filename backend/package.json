@@ -1,0 +1,13 @@
+{
+  "name": "math-rush-test-server",
+  "version": "1.0.0",
+  "description": "Simple HTTP server for testing Math Rush game client",
+  "scripts": {
+    "serve": "npx http-server . -p 3000 -o test_client.html",
+    "serve:network": "npx http-server . -p 3000 -a 0.0.0.0 -o test_client.html"
+  },
+  "keywords": ["test", "server"],
+  "author": "",
+  "license": "ISC"
+}
+

@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Rush - WebSocket Test Client</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        h1 {
+            color: #ffffff;
+        }
+        h2 {
+            color: #ffffff;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.connected {
+            background-color: #1e4620;
+            color: #4caf50;
+            border: 1px solid #4caf50;
+        }
+        .status.disconnected {
+            background-color: #3d1e1e;
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        button:hover {
+            background-color: #1976D2;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #444;
+            color: #888;
+            cursor: not-allowed;
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #2a2a2a;
+            color: #ffffff;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        .game-info {
+            background-color: #1e3a5f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border: 1px solid #3d5a80;
+        }
+        .question-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #64B5F6;
+            padding: 20px;
+            text-align: center;
+            background-color: #1a1a1a;
+            border-radius: 4px;
+            margin: 10px 0;
+            border: 2px solid #64B5F6;
+        }
+        .timer {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff5252;
+            text-align: center;
+            padding: 10px;
+        }
+        .messages {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #444;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .message {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #2196F3;
+            background-color: #2a2a2a;
+            color: #ffffff;
+        }
+        .message.sent {
+            border-left-color: #4caf50;
+            background-color: #1e4620;
+        }
+        .message.received {
+            border-left-color: #2196F3;
+            background-color: #1e3a5f;
+        }
+        .message.error {
+            border-left-color: #f44336;
+            background-color: #3d1e1e;
+        }
+        .leaderboard {
+            margin-top: 20px;
+        }
+        .leaderboard-item {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #2a2a2a;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid #444;
+        }
+        .leaderboard-item.eliminated {
+            opacity: 0.5;
+            text-decoration: line-through;
+            background-color: #1a1a1a;
+        }
+        p {
+            color: #cccccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Math Rush Battle Royale - Test Client</h1>
+    
+    <div class="container">
+        <h2>Connection</h2>
+        <div id="status" class="status disconnected">Disconnected</div>
+        <input type="text" id="serverUrl" value="ws://localhost:8080/" placeholder="WebSocket URL">
+        <button onclick="connect()">Connect</button>
+        <button onclick="disconnect()">Disconnect</button>
+    </div>
+
+    <div class="container">
+        <h2>Game Actions</h2>
+        <div>
+            <input type="text" id="username" placeholder="Username" value="Player1">
+            <button onclick="createGame()">Create Game</button>
+            <button onclick="joinGame()">Join Game</button>
+        </div>
+        <div style="margin-top: 10px;">
+            <input type="text" id="sessionId" placeholder="Session ID">
+            <button onclick="startGame()">Start Game</button>
+        </div>
+        <div id="gameInfo" class="game-info" style="display: none;">
+            <strong>Session ID:</strong> <span id="displaySessionId"></span><br>
+            <strong>Player ID:</strong> <span id="displayPlayerId"></span><br>
+            <strong>Game State:</strong> <span id="gameState"></span><br>
+            <strong>Round:</strong> <span id="currentRound">0</span><br>
+            <strong>Active Players:</strong> <span id="activePlayers">0</span>
+        </div>
+    </div>
+
+    <div class="container" id="questionContainer" style="display: none;">
+        <h2>Current Question</h2>
+        <div class="question-display" id="questionText">Waiting for question...</div>
+        <div class="timer" id="timer">5</div>
+        <div>
+            <input type="number" id="answerInput" placeholder="Your answer">
+            <button onclick="submitAnswer()">Submit Answer</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Leaderboard</h2>
+        <div id="leaderboard" class="leaderboard">
+            <p>No leaderboard data yet</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Messages</h2>
+        <button onclick="clearMessages()">Clear Messages</button>
+        <div id="messages" class="messages"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let sessionId = null;
+        let playerId = null;
+        let timerInterval = null;
+        let timeRemaining = 5;
+
+        function connect() {
+            const url = document.getElementById('serverUrl').value;
+            ws = new WebSocket(url);
+
+            ws.onopen = function() {
+                updateStatus(true);
+                addMessage('Connected to server', 'sent');
+            };
+
+            ws.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                addMessage('Received: ' + JSON.stringify(message, null, 2), 'received');
+                handleMessage(message);
+            };
+
+            ws.onerror = function(error) {
+                addMessage('Error: ' + error, 'error');
+            };
+
+            ws.onclose = function() {
+                updateStatus(false);
+                addMessage('Disconnected from server', 'error');
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateStatus(connected) {
+            const statusDiv = document.getElementById('status');
+            if (connected) {
+                statusDiv.textContent = 'Connected';
+                statusDiv.className = 'status connected';
+            } else {
+                statusDiv.textContent = 'Disconnected';
+                statusDiv.className = 'status disconnected';
+            }
+        }
+
+        function sendMessage(message) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const json = JSON.stringify(message);
+                ws.send(json);
+                addMessage('Sent: ' + json, 'sent');
+            } else {
+                alert('Not connected to server!');
+            }
+        }
+
+        function addMessage(text, type = 'received') {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + type;
+            messageDiv.textContent = new Date().toLocaleTimeString() + ' - ' + text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+        }
+
+        function createGame() {
+            const username = document.getElementById('username').value;
+            if (!username) {
+                alert('Please enter a username');
+                return;
+            }
+            sendMessage({
+                type: 'CREATE_GAME',
+                username: username
+            });
+        }
+
+        function joinGame() {
+            const username = document.getElementById('username').value;
+            const sessionIdInput = document.getElementById('sessionId').value;
+            if (!username || !sessionIdInput) {
+                alert('Please enter username and session ID');
+                return;
+            }
+            sendMessage({
+                type: 'JOIN_GAME',
+                sessionId: sessionIdInput,
+                username: username
+            });
+        }
+
+        function startGame() {
+            if (!sessionId) {
+                alert('No session ID available. Create or join a game first.');
+                return;
+            }
+            sendMessage({
+                type: 'START_GAME',
+                sessionId: sessionId
+            });
+        }
+
+        function submitAnswer() {
+            const answer = parseInt(document.getElementById('answerInput').value);
+            if (isNaN(answer)) {
+                alert('Please enter a valid number');
+                return;
+            }
+            sendMessage({
+                type: 'ANSWER',
+                answer: answer
+            });
+        }
+
+        function handleMessage(message) {
+            switch(message.type) {
+                case 'GAME_STATE':
+                    if (message.sessionId) {
+                        sessionId = message.sessionId;
+                        document.getElementById('sessionId').value = sessionId;
+                        document.getElementById('displaySessionId').textContent = sessionId;
+                    }
+                    if (message.playerId) {
+                        playerId = message.playerId;
+                        document.getElementById('displayPlayerId').textContent = playerId;
+                    }
+                    if (message.gameState) {
+                        document.getElementById('gameState').textContent = message.gameState.state;
+                        document.getElementById('currentRound').textContent = message.gameState.round;
+                        document.getElementById('activePlayers').textContent = message.gameState.activePlayers;
+                        document.getElementById('gameInfo').style.display = 'block';
+                    }
+                    break;
+
+                case 'QUESTION':
+                    if (message.question) {
+                        document.getElementById('questionText').textContent = message.question.questionText + ' = ?';
+                        document.getElementById('questionContainer').style.display = 'block';
+                        startTimer();
+                    }
+                    if (message.gameState) {
+                        document.getElementById('gameState').textContent = message.gameState.state;
+                        document.getElementById('currentRound').textContent = message.gameState.round;
+                        document.getElementById('activePlayers').textContent = message.gameState.activePlayers;
+                    }
+                    break;
+
+                case 'ROUND_RESULT':
+                    // Answer was processed
+                    break;
+
+                case 'LEADERBOARD':
+                    if (message.leaderboard) {
+                        displayLeaderboard(message.leaderboard);
+                    }
+                    if (message.gameState) {
+                        document.getElementById('gameState').textContent = message.gameState.state;
+                        document.getElementById('currentRound').textContent = message.gameState.round;
+                        document.getElementById('activePlayers').textContent = message.gameState.activePlayers;
+                    }
+                    break;
+
+                case 'GAME_ENDED':
+                    if (message.leaderboard) {
+                        displayLeaderboard(message.leaderboard);
+                    }
+                    document.getElementById('questionContainer').style.display = 'none';
+                    if (timerInterval) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                    alert('Game Ended! Check the leaderboard.');
+                    break;
+
+                case 'ERROR':
+                    alert('Error: ' + message.error);
+                    break;
+
+                case 'PLAYER_JOINED':
+                    addMessage('Player joined: ' + message.username, 'received');
+                    break;
+
+                case 'PLAYER_LEFT':
+                    addMessage('Player left: ' + message.username, 'received');
+                    break;
+            }
+        }
+
+        function displayLeaderboard(leaderboard) {
+            const leaderboardDiv = document.getElementById('leaderboard');
+            if (leaderboard.length === 0) {
+                leaderboardDiv.innerHTML = '<p>No players yet</p>';
+                return;
+            }
+
+            leaderboardDiv.innerHTML = '';
+            leaderboard.forEach((player, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item' + (player.eliminated ? ' eliminated' : '');
+                item.innerHTML = `
+                    <span><strong>#${index + 1}</strong> ${player.username}</span>
+                    <span><strong>Score:</strong> ${player.score}</span>
+                `;
+                leaderboardDiv.appendChild(item);
+            });
+        }
+
+        function startTimer() {
+            timeRemaining = 5;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = timeRemaining;
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    document.getElementById('timer').textContent = 'Time\'s up!';
+                }
+            }, 1000);
+        }
+
+        // Add Enter key support for all input fields
+        document.addEventListener('DOMContentLoaded', function() {
+            // Server URL - Enter triggers Connect
+            document.getElementById('serverUrl').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    connect();
+                }
+            });
+
+            // Username - Enter triggers Create Game
+            document.getElementById('username').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    createGame();
+                }
+            });
+
+            // Session ID - Enter triggers Join Game if username exists, otherwise Start Game
+            document.getElementById('sessionId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const username = document.getElementById('username').value;
+                    const sessionIdInput = document.getElementById('sessionId').value;
+                    if (username && sessionIdInput && !sessionId) {
+                        // If we have username and sessionId but no sessionId variable, join game
+                        joinGame();
+                    } else if (sessionId) {
+                        // If sessionId variable exists, start game
+                        startGame();
+                    } else {
+                        joinGame();
+                    }
+                }
+            });
+
+            // Answer Input - Enter triggers Submit Answer
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitAnswer();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

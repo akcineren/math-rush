@@ -1,0 +1,33 @@
+# General
+.DS_Store
+.vscode/
+*.log
+.codexgit/
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+.gradle/
+local.properties
+.cxx/
+.externalNativeBuild/
+
+# Android build outputs
+**/build/
+**/captures/
+**/outputs/
+
+# Gradle caches
+**/.gradle/
+**/node_modules/
+
+# Maven build outputs
+**/target/
+
+# Keystores
+**/*.jks
+**/*.keystore
+
+# Misc
+.navigation/
+.tensorflow/

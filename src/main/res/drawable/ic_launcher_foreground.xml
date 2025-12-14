@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Math symbol: Plus sign in center -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 L54,48 L72,48 L72,60 L54,60 L54,78 L42,78 L42,60 L24,60 L24,48 L42,48 L42,30 Z" />
+    <!-- Equal sign below -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,82 L78,82 L78,88 L30,88 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,92 L78,92 L78,98 L30,98 Z" />
+</vector>

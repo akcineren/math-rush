@@ -1,0 +1,236 @@
+{
+	"info": {
+		"_postman_id": "math-rush-websocket-tests",
+		"name": "Math Rush Battle Royale - WebSocket Tests",
+		"description": "WebSocket tests for Math Rush game server",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Create Game",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// This will be sent when WebSocket connection is established"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Test response",
+							"pm.test(\"Response received\", function () {",
+							"    pm.expect(pm.response).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "WS",
+				"header": [],
+				"url": {
+					"raw": "ws://localhost:8080/",
+					"protocol": "ws",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						""
+					]
+				},
+				"description": "Create a new game session"
+			},
+			"response": [],
+			"protocolProfileBehavior": {
+				"messages": [
+					{
+						"type": "send",
+						"message": "{\"type\":\"CREATE_GAME\",\"username\":\"Player1\"}"
+					},
+					{
+						"type": "receive",
+						"message": ""
+					}
+				]
+			}
+		},
+		{
+			"name": "2. Join Game",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Replace with actual sessionId from Create Game response",
+							"const sessionId = pm.environment.get(\"sessionId\");",
+							"if (!sessionId) {",
+							"    console.log(\"Warning: sessionId not set. Please run Create Game first.\");",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "WS",
+				"header": [],
+				"url": {
+					"raw": "ws://localhost:8080/",
+					"protocol": "ws",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						""
+					]
+				},
+				"description": "Join an existing game session"
+			},
+			"response": [],
+			"protocolProfileBehavior": {
+				"messages": [
+					{
+						"type": "send",
+						"message": "{\"type\":\"JOIN_GAME\",\"sessionId\":\"{{sessionId}}\",\"username\":\"Player2\"}"
+					},
+					{
+						"type": "receive",
+						"message": ""
+					}
+				]
+			}
+		},
+		{
+			"name": "3. Start Game",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const sessionId = pm.environment.get(\"sessionId\");",
+							"if (!sessionId) {",
+							"    console.log(\"Warning: sessionId not set.\");",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "WS",
+				"header": [],
+				"url": {
+					"raw": "ws://localhost:8080/",
+					"protocol": "ws",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						""
+					]
+				},
+				"description": "Start the game (requires at least 2 players)"
+			},
+			"response": [],
+			"protocolProfileBehavior": {
+				"messages": [
+					{
+						"type": "send",
+						"message": "{\"type\":\"START_GAME\",\"sessionId\":\"{{sessionId}}\"}"
+					},
+					{
+						"type": "receive",
+						"message": ""
+					}
+				]
+			}
+		},
+		{
+			"name": "4. Submit Answer",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Example: answer 108 for question \"12 * 9\"",
+							"const answer = 108;",
+							"pm.environment.set(\"answer\", answer);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "WS",
+				"header": [],
+				"url": {
+					"raw": "ws://localhost:8080/",
+					"protocol": "ws",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						""
+					]
+				},
+				"description": "Submit an answer for the current round"
+			},
+			"response": [],
+			"protocolProfileBehavior": {
+				"messages": [
+					{
+						"type": "send",
+						"message": "{\"type\":\"ANSWER\",\"answer\":{{answer}}}"
+					},
+					{
+						"type": "receive",
+						"message": ""
+					}
+				]
+			}
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "sessionId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "answer",
+			"value": "108",
+			"type": "string"
+		}
+	]
+}
+
